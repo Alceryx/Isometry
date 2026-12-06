@@ -1,5 +1,4 @@
-#ifndef PREPROCESS
-#define PROPROCESS
+#pragma once
 
 #include "vec.hpp"
 
@@ -14,12 +13,9 @@ struct CropBox
     float size;
 };
 
-class Preprocess
+namespace preprocess
 {
-    public:
-    static CropBox ComputeCropBox(const Vec2 &box_min, const Vec2 &box_max, float tgt_w, float tgt_h);
-    static cv::Mat CropWithPadding(const cv::Mat& frame, const CropBox& box);
-    static cv::Mat NormalizeToBlob(const cv::Mat& crop, const Vec2& input_size);
-};
-
-#endif
+    CropBox ComputeCropBox(const Vec2 &box_min, const Vec2 &box_max, float tgt_w, float tgt_h);
+    cv::Mat CropWithPadding(const cv::Mat& frame, const CropBox& box);
+    cv::Mat NormalizeToBlob(const cv::Mat& crop, const Vec2& input_size);
+}

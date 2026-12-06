@@ -40,7 +40,10 @@ set(TRACER_SOURCES
 )
 
 if (NOT ANDROID)
+    add_executable(Harness harness.cpp)
+    add_dependencies(Harness TracerLib)
     add_executable(Tracer main.cpp ${TRACER_SOURCES})
+    set_target_properties(Tracer PROPERTIES OUTPUT_NAME "tracer_demo")
 endif()
 
 add_library(TracerLib SHARED ${TRACER_SOURCES})
@@ -65,20 +68,19 @@ endif()
 
 foreach(target ${TARGETS})
     target_include_directories(${target} PRIVATE ${ONNXRUNTIME_INCLUDE_DIR} ${OpenCV_INCLUDE_DIRS})
-    # target_link_directories(${target} PRIVATE ${ONNXRUNTIME_LIB_DIR})
     target_link_libraries(${target} PRIVATE onnxruntime ${OpenCV_LIBS})
-
-    if (NOT ANDROID)
-        add_custom_command(TARGET Tracer POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${ONNXRUNTIME_DIR}/lib/onnxruntime.dll"
-            "$<TARGET_FILE_DIR:Tracer>"
-        )
-
-        add_custom_command(TARGET Tracer POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "S:/Repertoire/_Global/SDK/opencv/build/x64/vc16/bin/opencv_world500d.dll"
-            "$<TARGET_FILE_DIR:Tracer>"
-        )
-    endif()
 endforeach()
+
+if (NOT ANDROID)
+    add_custom_command(TARGET TracerLib POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:onnxruntime>"
+        "$<TARGET_FILE_DIR:TracerLib>"
+    )
+
+    add_custom_command(TARGET TracerLib POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:opencv_world>"
+        "$<TARGET_FILE_DIR:TracerLib>"
+    )
+endif()

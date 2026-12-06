@@ -1,5 +1,4 @@
-#ifndef DETECTION
-#define DETECTION
+#pragma once
 
 #include "vec.hpp"
 
@@ -56,5 +55,3 @@ class Detection
 
     void Rescale(float scale_x, float scale_y);
 };
-
-#endif

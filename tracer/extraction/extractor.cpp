@@ -9,19 +9,19 @@ Extractor::Extractor(Ort::Env& env, const std::string& model_path)
     session = std::make_unique<Ort::Session>(env, path.c_str(), options);
     #else
     session = std::make_unique<Ort::Session>(env, model_path.c_str(), options);
-    #endif    
+    #endif
 
     auto input_shape = session->GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape();
     input_size = Vec2(static_cast<float>(input_shape[3]), static_cast<float>(input_shape[2]));
 }
 
-Rig Extractor::Extract(cv::Mat& frame, const Detection& detection)
+std::optional<Rig> Extractor::Extract(cv::Mat& frame, const Detection& detection)
 {
     assert(!frame.empty());
 
-    CropBox box = Preprocess::ComputeCropBox(detection.box_min, detection.box_max, kTgtW, kTgtH);
-    cv::Mat crop = Preprocess::CropWithPadding(frame, box);
-    cv::Mat blob = Preprocess::NormalizeToBlob(crop, input_size);
+    CropBox box = preprocess::ComputeCropBox(detection.box_min, detection.box_max, kTgtW, kTgtH);
+    cv::Mat crop = preprocess::CropWithPadding(frame, box);
+    cv::Mat blob = preprocess::NormalizeToBlob(crop, input_size);
 
     try {
     Ort::AllocatorWithDefaultOptions allocator;
@@ -65,11 +65,14 @@ Rig Extractor::Extract(cv::Mat& frame, const Detection& detection)
     {
         outputs[output_names[i]] = output_tensors[i].GetTensorMutableData<float>();
     }
-
-    Rig extraction{outputs};
-    return extraction;
+    
+    Rig rig{outputs};
+    rig.FrameTranslation(box.center, box.size, input_size.x(), Vec2(frame.cols, frame.rows));
+    
+    return rig;
 
     } catch (const Ort::Exception& e) {
         std::cerr << "ONNX Runtime Exception: " << e.what() << "\n";
+        return std::nullopt;
     }
 }

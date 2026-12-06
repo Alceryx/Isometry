@@ -21,14 +21,9 @@ std::optional<Detection> Tracer::DetectBody(cv::Mat& frame)
     return detections[0];
 }
 
-Rig Tracer::ExtractRig(cv::Mat& frame, const Detection& detection)
+std::optional<Rig> Tracer::ExtractRig(cv::Mat& frame, const Detection& detection)
 {
     return hsmr.Extract(frame, detection);
-}
-
-void Tracer::Shutdown()
-{
-    delete this;
 }
 
 void Tracer::AnnotateFrame(cv::Mat& frame, Detection& detection)
@@ -53,8 +48,8 @@ void Tracer::AnnotateFrame(cv::Mat& frame, Detection& detection)
     cv::FONT_HERSHEY_SIMPLEX, 1,
     cv::Scalar(60, 60, 229), 1);
 
-    // ConnectJoint(frame, detection.kp(Joint::RightShoulder), detection.kp(Joint::RightElbow));
-    // ConnectJoint(frame, detection.kp(Joint::RightElbow), detection.kp(Joint::RightWrist));
+    // ConnectJoint(frame, detection.kp(Joint::LeftShoulder), detection.kp(Joint::LeftElbow));
+    // ConnectJoint(frame, detection.kp(Joint::LeftElbow), detection.kp(Joint::LeftWrist));
 }
 
 void Tracer::ConnectJoint(cv::Mat& frame, Keypoint& start, Keypoint& end)
@@ -69,11 +64,11 @@ void Tracer::ConnectJoint(cv::Mat& frame, Keypoint& start, Keypoint& end)
 void Tracer::Analytic(cv::Mat& img)
 {
     std::optional<Detection> detection = DetectBody(img);
-    if (!detection.has_value()) std::cout << "err" << "\n";
+    if (!detection.has_value()) return;
     Detection& target = detection.value();
     
     std::optional<Rig> mesh = ExtractRig(img, target);
-    if (!mesh.has_value()) std::cout << "err" << "\n";
+    if (!mesh.has_value()) return;
     Rig& body = mesh.value();
     
     std::cout << "Box Min: " << target.box_min << "\n";
@@ -83,6 +78,8 @@ void Tracer::Analytic(cv::Mat& img)
     std::cout << "Pelvic List: " << body.poses[1] << "\n";
     std::cout << "Pelvic Rotation: " << body.poses[2] << "\n";
     std::cout << body.poses[0] << " " << body.poses[1] << " " << body.poses[2] << "\n";
+
+    std::cout << "pd_cam_t: " << body.pd_cam_t[0] << " " << body.pd_cam_t[1] << " " << body.pd_cam_t[2] << "\n";
 
     AnnotateFrame(img, target);
     std::stringstream ss;

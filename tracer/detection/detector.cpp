@@ -25,9 +25,7 @@ std::vector<Detection> Detector::Detect(cv::Mat &frame)
         std::cerr << "Error: Could not load frame\n";
         return detections;
     }
-
-    frame_width = frame.cols;
-    frame_height = frame.rows;
+    Vec2 frame_size{static_cast<float>(frame.cols), static_cast<float>(frame.rows)};
 
     try {
     Ort::AllocatorWithDefaultOptions allocator;
@@ -61,14 +59,14 @@ std::vector<Detection> Detector::Detect(cv::Mat &frame)
         output_names.data(), 1);
 
     float* data = output_tensors[0].GetTensorMutableData<float>();
-        
+    
+    float scale_x = frame_size.x() / input_width;
+    float scale_y = frame_size.y() / input_height;
     for (size_t i = 0; i < DETECT_NUM; i++)
     {
         Detection det {data, i};
         if (det.stats[0] < DETECT_THRESHOLD) break;
         
-        float scale_x = static_cast<float>(frame_width) / input_width;
-        float scale_y = static_cast<float>(frame_height) / input_height;
         det.Rescale(scale_x, scale_y);
 
         detections.push_back(det);

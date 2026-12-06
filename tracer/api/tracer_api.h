@@ -9,8 +9,8 @@
 
 #include <vector>
 #include <filesystem>
-#include <memory>
 #include <cstdint>
+#include <memory>
 #include <optional>
 
 #ifdef _WIN32
@@ -38,6 +38,5 @@ TRACER_EXPORT bool tracer_process_frame(
     int pixel_format,
     float* out_keypoints
 );
-
 
 TRACER_EXPORT bool tracer_video_check(const char* path);

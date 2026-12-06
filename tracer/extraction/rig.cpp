@@ -17,11 +17,11 @@ namespace
         return Vec3(Read(data, row, 0, row_size), Read(data, row, 1, row_size), Read(data, row, 2, row_size));
     }
 
-    inline Mat3 ReadMat3(const float* data, size_t row, size_t row_size = 9)
-    {
-        const float* base = data + row * row_size;
-        return Mat3(ReadVec3(base, 0), ReadVec3(base, 1), ReadVec3(base, 2));
-    }
+    // inline Mat3 ReadMat3(const float* data, size_t row, size_t row_size = 9)
+    // {
+    //     const float* base = data + row * row_size;
+    //     return Mat3(ReadVec3(base, 0), ReadVec3(base, 1), ReadVec3(base, 2));
+    // }
 }
 
 Rig::Rig(const std::unordered_map<std::string, float*>& outputs)
@@ -36,26 +36,23 @@ Rig::Rig(const std::unordered_map<std::string, float*>& outputs)
 
 void Rig::ExtractVertices(const float* data)
 {
+    vertices.resize(VERTICES_NUM);
     for (size_t i = 0; i < VERTICES_NUM; i++)
     {
         vertices[i] = ReadVec3(data, i);
     }
 }
 
-Vec3 Rig::CamCropToFull(const Vec2& box_center, const float box_size, const Vec2& image)
+void Rig::FrameTranslation(const Vec2& box_center, const float box_size, const float patch_size, const Vec2& frame_size)
 {
-    float scale = pd_cam_t[0];
-    float h_offset = pd_cam_t[1];
-    float v_offset = pd_cam_t[2];
-    
-    // TODO: Maybe move to extractor (should not hard code 256)
-    float focal_length = 5000.0f / 256.0f * std::max(image.x(), image.y());
+    float tx = pd_cam_t[0];
+    float ty = pd_cam_t[1];
+    float tz = pd_cam_t[2];
 
-    float tz = (2.0f * focal_length) / (scale * box_size);
+    float tz_full = tz * patch_size/box_size;
+    Vec2 delta = (box_center - frame_size/2)/kFocal * tz_full;
+    float tx_full = tx + delta.x();
+    float ty_full = ty + delta.y();
 
-    Vec2 converted = 2.0f * (box_center - image/2) / (scale * box_size);
-    float tx = converted.x() + h_offset;
-    float ty = converted.y() + v_offset;
-
-    return Vec3(tx, ty, tz);
+    cam_t_full = Vec3(tx_full, ty_full, tz_full);
 }

@@ -1,6 +1,6 @@
 #include "tracer_api.h"
 
-Tracer g_tracer{};
+static std::unique_ptr<Tracer> g_tracer{};
 
 bool tracer_ping()
 {
@@ -9,12 +9,18 @@ bool tracer_ping()
 
 bool tracer_init(const char* det_path, const char* ext_path)
 {
-    return g_tracer.Init(det_path, ext_path);
+    g_tracer = std::make_unique<Tracer>();
+    if (!g_tracer->Init(det_path, ext_path))
+    {
+        tracer_shutdown();
+        return false;
+    }
+    return true;
 }
 
 void tracer_shutdown()
 {
-    g_tracer.Shutdown();
+    g_tracer.reset();
 }
 
 bool tracer_process_frame(
@@ -23,7 +29,7 @@ bool tracer_process_frame(
     int pixel_format,
     float *out_keypoints)
 {
-    if (!pixels || !out_keypoints) return false;
+    if (!g_tracer || !pixels || !out_keypoints) return false;
 
     cv::Mat frame;
 
@@ -71,7 +77,7 @@ bool tracer_process_frame(
         return false;
     }
 
-    std::optional<Detection> detected = g_tracer.DetectBody(frame);
+    std::optional<Detection> detected = g_tracer->DetectBody(frame);
     if (!detected.has_value()) return false;
 
     Detection body = detected.value();

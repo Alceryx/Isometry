@@ -1,6 +1,6 @@
 #include "preprocess.hpp"
 
-CropBox Preprocess::ComputeCropBox(const Vec2& box_min, const Vec2& box_max, float tgt_w, float tgt_h)
+CropBox preprocess::ComputeCropBox(const Vec2& box_min, const Vec2& box_max, float tgt_w, float tgt_h)
 {
     Vec2 center = (box_min + box_max) / 2;
     float width = box_max.x() - box_min.x();
@@ -8,7 +8,7 @@ CropBox Preprocess::ComputeCropBox(const Vec2& box_min, const Vec2& box_max, flo
     float size = std::max(height, width * (tgt_h / tgt_w));
     return CropBox{center, size};
 }
-cv::Mat Preprocess::CropWithPadding(const cv::Mat& frame, const CropBox& box)
+cv::Mat preprocess::CropWithPadding(const cv::Mat& frame, const CropBox& box)
 {
     int l = static_cast<int>(box.center.x() - box.size / 2);
     int u = static_cast<int>(box.center.y() - box.size / 2);
@@ -29,7 +29,7 @@ cv::Mat Preprocess::CropWithPadding(const cv::Mat& frame, const CropBox& box)
     }
     return crop;
 }
-cv::Mat Preprocess::NormalizeToBlob(const cv::Mat& crop, const Vec2& input_size)
+cv::Mat preprocess::NormalizeToBlob(const cv::Mat& crop, const Vec2& input_size)
 {
     cv::Mat patch;
     cv::resize(crop, patch, cv::Size(static_cast<int>(input_size.x()), static_cast<int>(input_size.y())), 0, 0, cv::INTER_LINEAR);

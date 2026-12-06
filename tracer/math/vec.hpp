@@ -1,5 +1,4 @@
-#ifndef VEC
-#define VEC
+#pragma once
 
 #include <cmath>
 #include <array>
@@ -70,6 +69,7 @@ struct VecBase
 
     VecBase Normalized() const
     {
+        if (this->Length() == 0) return VecBase();
         return *this / this->Length();
     }
 };
@@ -179,5 +179,3 @@ inline Vec3 operator*(const Mat3 &M, const Vec3 &v)
 {
     return M.e[0] * v.e[0] + M.e[1] * v.e[1] + M.e[2] * v.e[2];
 }
-
-#endif

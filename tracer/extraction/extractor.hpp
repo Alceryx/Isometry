@@ -1,5 +1,4 @@
-#ifndef EXTRACTOR
-#define EXTRACTOR
+#pragma once
 
 #include "rig.hpp"
 #include "detection.hpp"
@@ -23,7 +22,7 @@ class Extractor
     Extractor() = default;
     Extractor(Ort::Env& env, const std::string& model_path);
 
-    Rig Extract(cv::Mat& frame, const Detection& detection);
+    std::optional<Rig> Extract(cv::Mat& frame, const Detection& detection);
 
     private:
     std::unique_ptr<Ort::Session> session;
@@ -34,5 +33,3 @@ class Extractor
     static constexpr float kTgtW = 192.0f;
     static constexpr float kTgtH = 256.0f;
 };
-
-#endif

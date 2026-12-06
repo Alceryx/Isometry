@@ -1,5 +1,4 @@
-#ifndef TRACER
-#define TRACER
+#pragma once
 
 #include "detector.hpp"
 #include "detection.hpp"
@@ -24,10 +23,9 @@ class Tracer
     public:
 
     bool Init(const std::string& det_path, const std::string& ext_path);
-    void Shutdown();
 
     std::optional<Detection> DetectBody(cv::Mat& frame);
-    Rig ExtractRig(cv::Mat& frame, const Detection& detection);
+    std::optional<Rig> ExtractRig(cv::Mat& frame, const Detection& detection);
 
     void AnnotateFrame(cv::Mat& frame, Detection& detection);
 
@@ -41,5 +39,3 @@ private:
 
     void ConnectJoint(cv::Mat& frame, Keypoint& start, Keypoint& end);
 };
-
-#endif

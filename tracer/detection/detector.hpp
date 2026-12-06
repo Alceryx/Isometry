@@ -1,5 +1,4 @@
-#ifndef DETECTOR
-#define DETECTOR
+#pragma once
 
 #include "detection.hpp"
 #include "vec.hpp"
@@ -19,8 +18,6 @@ class Detector
     static constexpr size_t DETECT_NUM = 300;
     static constexpr float DETECT_THRESHOLD = 0.5f;
 
-    Vec2 old_center;
-
     Detector() = default;
     Detector(const Ort::Env& env, const std::string& model_path);
 
@@ -31,8 +28,4 @@ class Detector
 
     int64_t input_width = 0;
     int64_t input_height = 0;
-    int frame_width = 0;
-    int frame_height = 0;
 };
-
-#endif
