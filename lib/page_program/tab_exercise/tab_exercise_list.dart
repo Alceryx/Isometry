@@ -41,11 +41,27 @@ class _TabExerciseListState extends State<TabExerciseList>
             (
               value: exerciseListData,
               child: AddExerciseDialog(),
-            );  
+            );
           }
         );
       },
-      exerciseListBuilder: ListView.builder
+      exerciseListBuilder: exerciseListData.items.isEmpty 
+      ? PlaceHolderCard
+      (
+        onPlaceholderTap: () => showCustomDialog
+        (
+          context: context, 
+          pageBuilder: (context) 
+          {
+            return ChangeNotifierProvider.value
+            (
+              value: exerciseListData,
+              child: AddExerciseDialog(),
+            );
+          }
+        ),
+      )
+      : ListView.builder
       (
         itemCount: exerciseListData.items.length,
         itemBuilder: (context, index)
@@ -59,6 +75,7 @@ class _TabExerciseListState extends State<TabExerciseList>
               onOptionTap: () {}
             ),
           );
+          
         }
       ),
     );

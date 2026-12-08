@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 
 import 'package:isometry/data_manager.dart';
 
-class GrpCardDesign extends StatelessWidget 
+class GrpCard extends StatelessWidget 
 {
   final VoidCallback? onOptionTap;
   final VoidCallback? onCardTap;  
 
-  const GrpCardDesign
+  const GrpCard
   ({
     super.key,
     required this.onCardTap, 

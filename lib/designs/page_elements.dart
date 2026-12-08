@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
+//-----------
+//PAGE HEADER
+//-----------
+
 class PageHeader extends StatelessWidget 
 {
   final String pageTitle;
@@ -170,6 +174,8 @@ class PageHeader extends StatelessWidget
   }
 }
 
+//BACK BUTTON
+
 class PageBackButton extends StatelessWidget 
 {
   final VoidCallback? onBacktap;
@@ -202,11 +208,15 @@ class PageBackButton extends StatelessWidget
   }
 }
 
-class PageSearchBar extends StatelessWidget 
+//-------------------
+//DATA QUERY TOOL BAR
+//-------------------
+
+class DataQueryTools extends StatelessWidget 
 {
   final double toolHeight;
 
-  const PageSearchBar
+  const DataQueryTools
   ({
     super.key,
     required this.toolHeight
@@ -296,6 +306,10 @@ class PageSearchBar extends StatelessWidget
     );
   }
 }
+
+//-----------
+//LIST VIEWER
+//-----------
 
 class PageListViewer extends StatelessWidget 
 {

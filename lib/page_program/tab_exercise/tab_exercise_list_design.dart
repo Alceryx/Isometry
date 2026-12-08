@@ -87,9 +87,7 @@ class TabExerciseListDesign extends StatelessWidget
                         ),
                       ),
 
-          
                       //GRP TITLE
-
                       SizedBox
                       (
                         width: double.infinity,
@@ -143,6 +141,10 @@ class TabExerciseListDesign extends StatelessWidget
                   )
                 ], //STACK FOR GRP DATA INFO
               ),
+
+              //-------------
+              //EXERCISE GRID
+              //-------------
 
               Expanded
               (
@@ -317,6 +319,31 @@ class ExerciseCard extends StatelessWidget
           )
         ],
       ),
+    );
+  }
+}
+
+class PlaceHolderCard extends StatelessWidget 
+{
+  final VoidCallback onPlaceholderTap;
+
+  const PlaceHolderCard
+  ({
+    super.key,
+    required this.onPlaceholderTap
+  });
+
+  @override
+  Widget build(BuildContext context) 
+  {
+    return Padding
+    (
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: GestureDetector
+      (
+        onTap: () => onPlaceholderTap(),
+        child: SvgPicture.asset('assets/ui/tab_exercise/placeholder_card.svg')
+      )
     );
   }
 }

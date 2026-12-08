@@ -50,7 +50,7 @@ class _SessionTabState extends State<SessionTab>
               ),
               SizedBox(height: 10,),
 
-              PageSearchBar(toolHeight: 33,),
+              DataQueryTools(toolHeight: 33,),
               SizedBox(height: 10,),
               
               PageListViewer

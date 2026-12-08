@@ -414,10 +414,7 @@ class _TagFieldBody extends StatefulWidget
   final TagListLocal localTags;
 
   const _TagFieldBody
-  ({
-    
-    required this.localTags
-  });
+  ({required this.localTags});
 
   @override
   State<_TagFieldBody> createState() => __TagFieldBodyState();
@@ -552,7 +549,6 @@ class __TagFieldBodyState extends State<_TagFieldBody>
     ];
   } 
   
-
   void _cycleStyle(TagData tag) 
   {
   final styles = fixedStyles(context);
@@ -789,6 +785,9 @@ class __TagFieldBodyState extends State<_TagFieldBody>
   }
 }
 
+//----------
+//TAG DESIGN
+//----------
 
 class ExerciseTagDesign extends StatelessWidget 
 {

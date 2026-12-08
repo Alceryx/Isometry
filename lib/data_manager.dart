@@ -9,8 +9,7 @@ abstract class IntraData<T extends IntraData<T>> extends ChangeNotifier
 {
   String title;
 
-  IntraData
-  ({required this.title});
+  IntraData({required this.title});
   
   @mustCallSuper
   void edit(T newItem)

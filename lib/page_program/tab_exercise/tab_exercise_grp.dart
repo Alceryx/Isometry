@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
-// import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:isometry/designs/page_elements.dart';
 import 'package:isometry/designs/dialog_design.dart';
@@ -66,7 +65,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
               Padding
               (
                 padding: const EdgeInsets.symmetric(vertical: 10.0),
-                child: PageSearchBar(toolHeight: 33,),
+                child: DataQueryTools(toolHeight: 33,),
               ),
               
               //---------
@@ -91,7 +90,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                       return ChangeNotifierProvider.value
                       (
                         value: gridData.items[index],
-                        child: GrpCardDesign
+                        child: GrpCard
                         (
                           onCardTap: () 
                           {
