@@ -211,11 +211,13 @@ class _AddExerciseDialogState extends State<AddExerciseDialog>
 class EditExerciseDialog extends StatefulWidget 
 {
   final ExerciseData edittingItem;
+  final int index; 
 
   const EditExerciseDialog
   ({
     super.key,
-    required this.edittingItem
+    required this.edittingItem,
+    required this.index
   });
   
   @override
@@ -271,7 +273,17 @@ class _EditExerciseDialogState extends State<EditExerciseDialog>
           )
         );
         Navigator.pop(context);
-      }
+      },
+
+      cornerButton: CornerButton
+      (
+        img: 'assets/ui/button_close.svg', 
+        onCornerTap: () 
+        {
+          context.read<ExerciseList>().deleteItem(widget.index);
+          Navigator.pop(context);
+        }
+      ),
     );
   }
 }

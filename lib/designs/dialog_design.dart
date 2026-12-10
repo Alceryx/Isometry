@@ -514,18 +514,28 @@ class __TagFieldBodyState extends State<_TagFieldBody>
       context: context,
       builder: (dialogContext) => AlertDialog
       (
-        title: const Text('Rename Tag'),
+        title: Text('Rename Tag', style: Theme.of(context).textTheme.displayMedium?.copyWith(color: Theme.of(context).colorScheme.primary)),
         content: TextField(controller: renameController, autofocus: true),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        shape: Border.all(style: BorderStyle.none),
         actions: 
         [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text('Cancel')),
+          TextButton
+          (
+            onPressed: () => Navigator.pop(dialogContext), 
+            style: TextButton.styleFrom
+            (shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
+            child: Text('Cancel', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+          ),
           TextButton
           (
             onPressed: ()
             {
               Navigator.pop(dialogContext, renameController.text.trim()); 
             },
-            child: Text('Save')
+            style: TextButton.styleFrom
+            (shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
+            child: Text('Save', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary),)
           )
         ],
       )
@@ -533,6 +543,8 @@ class __TagFieldBodyState extends State<_TagFieldBody>
 
     if (newTitle != null && newTitle.isNotEmpty && newTitle != tag.title) 
     {tag.edit(TagData(title: newTitle, style: tag.style));}
+
+    setState(() {});
   }
 
   //STYLING
@@ -727,7 +739,6 @@ class __TagFieldBodyState extends State<_TagFieldBody>
                               
                               
                                   //CHANGE STYLE
-                                
                                   GestureDetector
                                   (
                                     onTap: () => _cycleStyle(tag),

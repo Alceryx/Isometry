@@ -22,6 +22,8 @@ class TabExerciseList extends StatefulWidget
 
 class _TabExerciseListState extends State<TabExerciseList> 
 {
+  final Set<ExerciseData> _selected = {};
+
   @override
   Widget build(BuildContext context) 
   {
@@ -30,20 +32,29 @@ class _TabExerciseListState extends State<TabExerciseList>
     (
       grpTitle: widget.grpData.title,
       grpSubtitle: widget.grpData.subTitle,
-      onAddTap: () 
+      inDeleteMode: _selected.isNotEmpty,
+      onCornerTap: () 
       {
-        showCustomDialog
-        (
-          context: context, 
-          pageBuilder: (context) 
-          {
-            return ChangeNotifierProvider.value
-            (
-              value: exerciseListData,
-              child: AddExerciseDialog(),
-            );
-          }
-        );
+        if (_selected.isNotEmpty)
+        {
+          exerciseListData.deleteSelected(_selected);
+          _selected.clear();
+        }
+        else 
+        {
+          showCustomDialog
+          (
+            context: context, 
+            pageBuilder: (context) 
+            {
+              return ChangeNotifierProvider.value
+              (
+                value: exerciseListData,
+                child: AddExerciseDialog(),
+              );
+            }
+          );
+        }
       },
       exerciseListBuilder: exerciseListData.items.isEmpty 
       ? PlaceHolderCard
@@ -66,24 +77,40 @@ class _TabExerciseListState extends State<TabExerciseList>
         itemCount: exerciseListData.items.length,
         itemBuilder: (context, index)
         {
+          final item = exerciseListData.items[index];
           return Padding
           (
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: ChangeNotifierProvider.value
             (
-              value: exerciseListData.items[index],
+              value: item,
               child: ExerciseCard
-              (
-                exerciseData: exerciseListData.items[index],
+              (              
+                exerciseData: item,
+                isSelected: _selected.contains(item),
+                onSelectionTap: () 
+                {
+                  setState(() 
+                  {
+                    if(_selected.contains(item)) {_selected.remove(item);} 
+                    else {_selected.add(item);}
+                  });
+                },
                 onOptionTap: () => showCustomDialog
                 (
                   context: context, 
-                  pageBuilder: (context)
+                  pageBuilder: (dialogContext)
                   {
-                    return ChangeNotifierProvider.value
+                    return MultiProvider
                     (
-                      value: exerciseListData.items[index],
-                      child: EditExerciseDialog(edittingItem: exerciseListData.items[index],)
+                      providers: 
+                      [
+                        ChangeNotifierProvider.value
+                        (value: context.read<ExerciseList>().items[index],),
+                        ChangeNotifierProvider.value
+                        (value: context.read<ExerciseList>())
+                      ],
+                      child: EditExerciseDialog(edittingItem: item, index: index,)
                     );
                   }
                 )

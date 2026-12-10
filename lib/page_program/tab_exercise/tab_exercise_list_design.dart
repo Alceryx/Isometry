@@ -5,22 +5,29 @@ import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/designs/text_trim.dart';
 import 'package:provider/provider.dart';
 
-class TabExerciseListDesign extends StatelessWidget 
+class TabExerciseListDesign extends StatefulWidget 
 {
   final String grpTitle; 
   final String grpSubtitle;
-  final VoidCallback onAddTap;
+  final VoidCallback onCornerTap;
   final Widget exerciseListBuilder;
+  final bool inDeleteMode;
 
   const TabExerciseListDesign
   ({
     super.key,
     required this.grpTitle,
     required this.grpSubtitle,
-    required this.onAddTap,
-    required this.exerciseListBuilder
+    required this.onCornerTap,
+    required this.exerciseListBuilder,
+    required this.inDeleteMode
   });
 
+  @override
+  State<TabExerciseListDesign> createState() => _TabExerciseListDesignState();
+}
+
+class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
   @override
   Widget build(BuildContext context) 
   {
@@ -69,12 +76,13 @@ class TabExerciseListDesign extends StatelessWidget
                                 child: Padding
                                 (
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  child: Row(
+                                  child: Row
+                                  (
                                     children: 
                                     [
                                       Text
                                       (
-                                        grpSubtitle, 
+                                        widget.grpSubtitle, 
                                         style: Theme.of(context).textTheme.displayMedium?.
                                         copyWith(color: Theme.of(context).colorScheme.onPrimary),
                                       ),
@@ -101,7 +109,7 @@ class TabExerciseListDesign extends StatelessWidget
                             (left: 10, right: 10, top: 10, bottom: 5),
                             child: TextTrimmer
                             (
-                              content: grpTitle, 
+                              content: widget.grpTitle, 
                               style: Theme.of(context).textTheme.displayLarge, 
                               textColor: Theme.of(context).colorScheme.onPrimary, 
                               trimMetrics: TrimMetrics.mainTypeface
@@ -166,8 +174,13 @@ class TabExerciseListDesign extends StatelessWidget
                             [
                               GestureDetector
                               (
-                                onTap: onAddTap,
-                                child: SvgPicture.asset('assets/ui/tab_exercise/list_add.svg')
+                                onTap: () => widget.onCornerTap(),
+                                child: SvgPicture.asset
+                                (
+                                  widget.inDeleteMode
+                                  ? 'assets/ui/tab_exercise/list_delete.svg'
+                                  : 'assets/ui/tab_exercise/list_add.svg'
+                                )
                               ),
                               SvgPicture.asset('assets/ui/tab_exercise/list_link.svg'),
                               Expanded(child: SizedBox()),
@@ -239,7 +252,7 @@ class TabExerciseListDesign extends StatelessWidget
                     (
                       padding: const EdgeInsets.only
                       (top: 50.0, left: 15, right: 15, bottom: 20),
-                      child: exerciseListBuilder
+                      child: widget.exerciseListBuilder
                     )
                   ], //STACK FOR EXERCISE LIST
                 ),
@@ -255,22 +268,31 @@ class TabExerciseListDesign extends StatelessWidget
 class ExerciseCard extends StatelessWidget 
 {
   final ExerciseData exerciseData; 
+  final bool isSelected; 
+
   final VoidCallback onOptionTap; 
+  final VoidCallback onSelectionTap;
+  
+  
 
   const ExerciseCard
   ({
     super.key, 
     required this.exerciseData,
-    required this.onOptionTap
+    required this.isSelected,
+
+    required this.onOptionTap,
+    required this.onSelectionTap
   });
 
   @override
   Widget build(BuildContext context) 
   {
     final exerciseData = context.watch<ExerciseData>();
+    final double cardHeight = 55;
     return SizedBox
     (
-      height: 55,
+      height: cardHeight,
       child: Row
       (
         children: 
@@ -318,8 +340,60 @@ class ExerciseCard extends StatelessWidget
                 )
               ],
             ),
+          ),
+
+          SelectionBox
+          (
+            size: cardHeight * 1/2,
+            selected: isSelected,
+            onSelectionTap: onSelectionTap,
           )
         ],
+      ),
+    );
+  }
+}
+
+class SelectionBox extends StatefulWidget 
+{
+  final double size;
+  final VoidCallback onSelectionTap; 
+  final bool selected;
+
+  const SelectionBox
+  ({
+    super.key,
+    required this.size,
+    required this.onSelectionTap,
+    required this.selected
+  });
+
+  @override
+  State<SelectionBox> createState() => _SelectionBoxState();
+}
+
+class _SelectionBoxState extends State<SelectionBox> 
+{
+
+  @override
+  Widget build(BuildContext context) 
+  {
+    return Padding
+    (
+      padding: const EdgeInsets.all(5.0),
+      child: SizedBox
+      (
+        height: widget.size, 
+        child: GestureDetector
+        (
+          child: SvgPicture.asset
+          (
+            widget.selected 
+            ? 'assets/ui/tab_exercise/selection_box_filled.svg'
+            : 'assets/ui/tab_exercise/selection_box_empty.svg'
+          ),
+          onTap: () => widget.onSelectionTap(),
+        ),
       ),
     );
   }

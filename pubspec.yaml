@@ -96,6 +96,7 @@ flutter:
     - assets/ui/tab_exercise/title_expandable.svg
     - assets/ui/tab_exercise/title_br.svg
     - assets/ui/tab_exercise/list_add.svg
+    - assets/ui/tab_exercise/list_delete.svg
     - assets/ui/tab_exercise/list_link.svg
     - assets/ui/tab_exercise/list_sort.svg
     - assets/ui/tab_exercise/list_tl.svg
@@ -110,6 +111,8 @@ flutter:
     - assets/ui/tab_exercise/list_back.svg
 
     - assets/ui/tab_exercise/placeholder_card.svg
+    - assets/ui/tab_exercise/selection_box_empty.svg
+    - assets/ui/tab_exercise/selection_box_filled.svg
     
     - assets/ui/tab_exercise/tag_assign.svg
     - assets/ui/tab_exercise/tag_deassign.svg

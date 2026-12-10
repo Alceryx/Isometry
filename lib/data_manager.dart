@@ -66,7 +66,14 @@ class GrpData extends IntraData<GrpData>
 
 //EXERCISE ------------
 
-class ExerciseList extends ListStruct<ExerciseData> {}
+class ExerciseList extends ListStruct<ExerciseData> 
+{
+  void deleteSelected(Set<ExerciseData> selected)
+  {
+    items.removeWhere(selected.contains);
+    notifyListeners();
+  }
+}
 class ExerciseData extends IntraData<ExerciseData>
 {
   TagListLocal tags;
