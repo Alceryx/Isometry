@@ -25,7 +25,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
   @override
   Widget build(BuildContext context) 
   {
-    final gridData = context.watch<GrpList>();
+    final grpListData = context.watch<GrpList>();
 
     return Scaffold
     (
@@ -82,14 +82,14 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                   ),
-                  itemCount: gridData.items.length + 1,
+                  itemCount: grpListData.items.length + 1,
                   itemBuilder: (context, index) 
                   {
-                    if (index < gridData.items.length)
+                    if (index < grpListData.items.length)
                     {
                       return ChangeNotifierProvider.value
                       (
-                        value: gridData.items[index],
+                        value: grpListData.items[index],
                         child: GrpCard
                         (
                           onCardTap: () 
@@ -99,7 +99,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                               return ChangeNotifierProvider.value
                               (
                                 value: context.read<GrpList>().items[index].exercises,
-                                child: TabExerciseList(grpData: gridData.items[index]),
+                                child: TabExerciseList(grpData: grpListData.items[index]),
                               );
                             }));
                           },
@@ -113,10 +113,10 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                                 return ChangeNotifierProvider.value
                                 (
                                   value: context.read<GrpList>().items[index],
-                                  child: GridEditDialog
+                                  child: GrpEditDialog
                                   (
                                     index: index,
-                                    edittingItem: gridData.items[index]
+                                    edittingItem: grpListData.items[index]
                                   ),
                                 ); 
                               }
@@ -134,7 +134,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                           showCustomDialog
                           (
                             context: context,
-                            pageBuilder: (context) => AddCardDialog(),
+                            pageBuilder: (context) => AddGrpDialog(),
                           );
                         },
                       );

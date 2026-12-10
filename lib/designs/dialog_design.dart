@@ -563,6 +563,7 @@ class __TagFieldBodyState extends State<_TagFieldBody>
   //Cycle thru the list; wrap around if at the end using %
   final next = (index + 1) % styles.length;
   tag.edit(TagData(title: tag.title, style: styles[next]));
+  setState(() {});
 }
 
   //------------
@@ -665,9 +666,12 @@ class __TagFieldBodyState extends State<_TagFieldBody>
                   border: Border.all(color:Theme.of(context).colorScheme.primary),
                   borderRadius: BorderRadius.zero,
                 ),
-                child: Padding(
+                child: Padding
+                (
                   padding: const EdgeInsets.all(8.0),
-                  child: ListView.builder
+                  child: globalTags.items.isEmpty
+                  ? Text('Start typing to add tag', style: Theme.of(context).textTheme.bodyMedium,)
+                  : ListView.builder
                   (
                     itemCount: visibleTags.length,
                     itemBuilder: (context, index)

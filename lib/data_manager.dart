@@ -111,8 +111,8 @@ class TagData extends IntraData<TagData>
   @override
   void edit(TagData newItem)
   {
-    super.edit(newItem);
     style = newItem.style;
+    super.edit(newItem);
   }
 }
 

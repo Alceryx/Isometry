@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:isometry/data_manager.dart';
 import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/designs/text_trim.dart';
+import 'package:provider/provider.dart';
 
 class TabExerciseListDesign extends StatelessWidget 
 {
@@ -266,6 +267,7 @@ class ExerciseCard extends StatelessWidget
   @override
   Widget build(BuildContext context) 
   {
+    final exerciseData = context.watch<ExerciseData>();
     return SizedBox
     (
       height: 55,

@@ -3,12 +3,12 @@ import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/data_manager.dart';
 import 'package:provider/provider.dart';
 
-class GridEditDialog extends StatefulWidget 
+class GrpEditDialog extends StatefulWidget 
 {
   final GrpData edittingItem;
   final int index; 
 
-  const GridEditDialog
+  const GrpEditDialog
   ({
     super.key,
     required this.index,
@@ -16,10 +16,10 @@ class GridEditDialog extends StatefulWidget
   });
 
   @override
-  State<GridEditDialog> createState() => _EditCardDialogState();
+  State<GrpEditDialog> createState() => _EditCardDialogState();
 }
 
-class _EditCardDialogState extends State<GridEditDialog> 
+class _EditCardDialogState extends State<GrpEditDialog> 
 {
   late final TextEditingController titleController 
     = TextEditingController(text: widget.edittingItem.title);
@@ -87,16 +87,15 @@ class _EditCardDialogState extends State<GridEditDialog>
   }
 }
 
-
-class AddCardDialog extends StatefulWidget 
+class AddGrpDialog extends StatefulWidget 
 {
-  const AddCardDialog({super.key});
+  const AddGrpDialog({super.key});
 
   @override
-  State<AddCardDialog> createState() => _AddCardDialogState();
+  State<AddGrpDialog> createState() => _AddCardDialogState();
 }
 
-class _AddCardDialogState extends State<AddCardDialog> 
+class _AddCardDialogState extends State<AddGrpDialog> 
 {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController subtitleController = TextEditingController();
@@ -205,6 +204,74 @@ class _AddExerciseDialogState extends State<AddExerciseDialog>
       leftButtonText: 'CANCEL',
       onLeftTap: () => Navigator.pop(context), 
       
+    );
+  }
+}
+
+class EditExerciseDialog extends StatefulWidget 
+{
+  final ExerciseData edittingItem;
+
+  const EditExerciseDialog
+  ({
+    super.key,
+    required this.edittingItem
+  });
+  
+  @override
+  State<EditExerciseDialog> createState() => _EditExerciseDialogState();
+}
+
+class _EditExerciseDialogState extends State<EditExerciseDialog> 
+{
+  late final TextEditingController titleController 
+  = TextEditingController(text: widget.edittingItem.title);
+
+  @override
+  void dispose() 
+  {
+    titleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) 
+  {
+    return CustomDialog
+    (
+      dialogTitle: 'EDITTING', 
+      
+      firstField: DialogTextField
+      (
+        fieldTitle: 'TITLE', 
+        textFieldController: titleController, 
+        hintText: 'NEW TITLE'
+      ), 
+      
+      secondField: DialogDropdownField
+      (
+        fieldTitle: 'TAGS', 
+        localTags: widget.edittingItem.tags
+      ), 
+      
+      leftButtonText: 'Cancel', 
+      
+      rightButtonText: 'Save', 
+      
+      onLeftTap: () => Navigator.pop(context), 
+      
+      onRightTap: () 
+      {
+        context.read<ExerciseData>().edit
+        (
+          ExerciseData
+          (
+            title: titleController.text, 
+            tags: widget.edittingItem.tags
+          )
+        );
+        Navigator.pop(context);
+      }
     );
   }
 }

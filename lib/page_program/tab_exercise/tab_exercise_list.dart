@@ -69,13 +69,27 @@ class _TabExerciseListState extends State<TabExerciseList>
           return Padding
           (
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: ExerciseCard
+            child: ChangeNotifierProvider.value
             (
-              exerciseData: exerciseListData.items[index],
-              onOptionTap: () {}
+              value: exerciseListData.items[index],
+              child: ExerciseCard
+              (
+                exerciseData: exerciseListData.items[index],
+                onOptionTap: () => showCustomDialog
+                (
+                  context: context, 
+                  pageBuilder: (context)
+                  {
+                    return ChangeNotifierProvider.value
+                    (
+                      value: exerciseListData.items[index],
+                      child: EditExerciseDialog(edittingItem: exerciseListData.items[index],)
+                    );
+                  }
+                )
+              ),
             ),
           );
-          
         }
       ),
     );
