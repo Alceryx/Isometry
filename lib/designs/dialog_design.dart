@@ -509,6 +509,7 @@ class __TagFieldBodyState extends State<_TagFieldBody>
   Future<void> _renameTag(TagData tag) async 
   {
     final TextEditingController renameController = TextEditingController();
+    renameController.text = tag.title;
     final String? newTitle = await showDialog<String>
     (
       context: context,
@@ -520,23 +521,8 @@ class __TagFieldBodyState extends State<_TagFieldBody>
         shape: Border.all(style: BorderStyle.none),
         actions: 
         [
-          TextButton
-          (
-            onPressed: () => Navigator.pop(dialogContext), 
-            style: TextButton.styleFrom
-            (shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-            child: Text('Cancel', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
-          ),
-          TextButton
-          (
-            onPressed: ()
-            {
-              Navigator.pop(dialogContext, renameController.text.trim()); 
-            },
-            style: TextButton.styleFrom
-            (shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-            child: Text('Save', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary),)
-          )
+          CustomTextButton(text: 'Cancel', onTap: () => Navigator.pop(context),),
+          CustomTextButton(text: 'Save', onTap: () => Navigator.pop(dialogContext, renameController.text.trim()))
         ],
       )
     );
@@ -628,8 +614,7 @@ class __TagFieldBodyState extends State<_TagFieldBody>
                           style: Theme.of(context).textTheme.bodyMedium,
                           decoration: textFieldDecor('SEARCH/ADD', context),
                           onChanged: (_) => setState(() {}),
-                          onSubmitted: (enteredValue) => _submitTag
-                          (globalTags, enteredValue)
+                          onSubmitted: (enteredValue) => _submitTag(globalTags, enteredValue)
                         ),
                       ),
                     ),
@@ -681,121 +666,158 @@ class __TagFieldBodyState extends State<_TagFieldBody>
                 child: Padding
                 (
                   padding: const EdgeInsets.all(8.0),
-                  child: globalTags.items.isEmpty
-                  ? Text('Start typing to add tag', style: Theme.of(context).textTheme.bodyMedium,)
-                  : ListView.builder
+                  child: SizedBox
                   (
-                    itemCount: visibleTags.length,
-                    itemBuilder: (context, index)
+                    width: double.infinity,
+                    child: switch ((globalTags.items.isEmpty, visibleTags.isEmpty, _tagFieldController.text.isEmpty))
                     {
-                      final tag = visibleTags[index]; 
-                      return ChangeNotifierProvider<TagData>.value
+                      (true, _, true) => Text('Start typing to add tag', style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center,),
+                      (true, _, false) => CustomTextButton(text: 'Add Tag', onTap: () => _submitTag(globalTags, _tagFieldController.text)),
+                      (false, true, _) => CustomTextButton(text: 'Add Tag', onTap: () => _submitTag(globalTags, _tagFieldController.text)),
+                      (false, false, _) => ListView.builder
                       (
-                        value: tag,
-                        child: Consumer<TagData>
-                        (
-                          builder: (context, tag, _)
-                          {
-                            final bool assigned = widget.localTags.items.contains(tag);
-                            final double height1 = 28;
-                            final double height2 = 24; 
-                  
-                            return Padding
+                        shrinkWrap: true,
+                        itemCount: visibleTags.length,
+                        itemBuilder: (context, index)
+                        {
+                          final tag = visibleTags[index]; 
+                          return ChangeNotifierProvider<TagData>.value
+                          (
+                            value: tag,
+                            child: Consumer<TagData>
                             (
-                              padding: const EdgeInsets.only(bottom: 7),
-                              child: Row
-                              (
-                                children: 
-                                [
-                                  //ASSIGN / DEASSIGN
-                                  GestureDetector
+                              builder: (context, tag, _)
+                              {
+                                final bool assigned = widget.localTags.items.contains(tag);
+                                final double height1 = 28;
+                                final double height2 = 24; 
+                      
+                                return Padding
+                                (
+                                  padding: const EdgeInsets.only(bottom: 7),
+                                  child: Row
                                   (
-                                    onTap: () => _assignOrDeassign(tag),
-                                    child: SvgPicture.asset
-                                    (
-                                      assigned 
-                                      ? 'assets/ui/tab_exercise/tag_deassign.svg'
-                                      : 'assets/ui/tab_exercise/tag_assign.svg',
-                                      height: height1,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8,),
-                                  
-                                  //TAG & RENAME
-                                  Expanded
-                                  (
-                                    flex: 4,
-                                    child: GestureDetector
-                                    (
-                                      onTap: () => _renameTag(tag),
-                                      child: SingleChildScrollView
+                                    children: 
+                                    [
+                                      //ASSIGN / DEASSIGN
+                                      GestureDetector
                                       (
-                                        scrollDirection: Axis.horizontal,
-                                        child: ExerciseTagDesign(tagData: tag, tagTitle: tag.title,)
-                                      )
-                                    ),
-                                  ),
-                                  Spacer(flex: 1,),
-                              
-                              
-                                  //CHANGE STYLE
-                                  GestureDetector
-                                  (
-                                    onTap: () => _cycleStyle(tag),
-                                    child: SizedBox
-                                    (
-                                      height: height2, width: height2,
-                                      child: Stack
-                                      (
-                                        children: 
-                                        [
-                                          ExerciseTagDesign(tagData: tag, tagTitle: ""),
-                                          Center
-                                          (
-                                            child: SvgPicture.asset
-                                            (
-                                              'assets/ui/tab_exercise/tag_style_icon.svg', 
-                                              height: height2 - 8,
-                                              colorFilter: ColorFilter.mode
-                                              (
-                                                tag.style.isFilled
-                                                ? Theme.of(context).colorScheme.surface
-                                                : tag.style.tagColour, 
-                                                BlendMode.srcIn
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                        onTap: () => _assignOrDeassign(tag),
+                                        child: SvgPicture.asset
+                                        (
+                                          assigned 
+                                          ? 'assets/ui/tab_exercise/tag_deassign.svg'
+                                          : 'assets/ui/tab_exercise/tag_assign.svg',
+                                          height: height1,
+                                        ),
                                       ),
-                                    ),
-                                  ), 
-                                  SizedBox(width: 5,),
-                                                
-                                  //DELETE
-                              
-                                  GestureDetector
-                                  (
-                                    onTap: () => _deleteGlobalTag(globalTags, tag),
-                                    child: SvgPicture.asset
-                                    (
-                                      'assets/ui/tab_exercise/tag_delete.svg',
-                                      height: height2,
-                                    ),
-                                  )
-                                ],
-                              ),
-                            );
-                          }
-                        ),
-                      );
-                    }
-                  ),
+                                      SizedBox(width: 8,),
+                                      
+                                      //TAG & RENAME
+                                      Expanded
+                                      (
+                                        flex: 4,
+                                        child: GestureDetector
+                                        (
+                                          onTap: () => _renameTag(tag),
+                                          child: SingleChildScrollView
+                                          (
+                                            scrollDirection: Axis.horizontal,
+                                            child: ExerciseTagDesign(tagData: tag, tagTitle: tag.title,)
+                                          )
+                                        ),
+                                      ),
+                                      Spacer(flex: 1,),
+                                  
+                                  
+                                      //CHANGE STYLE
+                                      GestureDetector
+                                      (
+                                        onTap: () => _cycleStyle(tag),
+                                        child: SizedBox
+                                        (
+                                          height: height2, width: height2,
+                                          child: Stack
+                                          (
+                                            children: 
+                                            [
+                                              ExerciseTagDesign(tagData: tag, tagTitle: ""),
+                                              Center
+                                              (
+                                                child: SvgPicture.asset
+                                                (
+                                                  'assets/ui/tab_exercise/tag_style_icon.svg', 
+                                                  height: height2 - 8,
+                                                  colorFilter: ColorFilter.mode
+                                                  (
+                                                    tag.style.isFilled
+                                                    ? Theme.of(context).colorScheme.surface
+                                                    : tag.style.tagColour, 
+                                                    BlendMode.srcIn
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ), 
+                                      SizedBox(width: 5,),
+                                                    
+                                      //DELETE
+                                  
+                                      GestureDetector
+                                      (
+                                        onTap: () => _deleteGlobalTag(globalTags, tag),
+                                        child: SvgPicture.asset
+                                        (
+                                          'assets/ui/tab_exercise/tag_delete.svg',
+                                          height: height2,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                );
+                              }
+                            ),
+                          );
+                        }
+                      ),
+                    },
+                  )
+                  
+                  
+                  
                 ),
               )
             ],
           );
         }
       )
+    );
+  }
+}
+
+class CustomTextButton extends StatelessWidget 
+{
+  const CustomTextButton
+  ({
+    super.key,
+    required this.text,
+    required this.onTap,
+  }); 
+
+  final String text; 
+  final VoidCallback onTap; 
+
+  @override
+  Widget build(BuildContext context) 
+  {
+    return TextButton
+    (
+      onPressed: () => onTap(), 
+      style: TextButton.styleFrom
+      (shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
     );
   }
 }
