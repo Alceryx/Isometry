@@ -26,14 +26,14 @@ std::optional<Rig> Tracer::ExtractRig(cv::Mat& frame, const Detection& detection
     return hsmr.Extract(frame, detection);
 }
 
-void Tracer::AnnotateFrame(cv::Mat& frame, Detection& detection)
+void Tracer::AnnotateFrame(cv::Mat& frame, Detection& detection, Rig& body)
 {
     cv::rectangle(frame, 
     cv::Point(static_cast<int>(detection.box_min.x()), static_cast<int>(detection.box_min.y())),
     cv::Point(static_cast<int>(detection.box_max.x()), static_cast<int>(detection.box_max.y())),
     cv::Scalar(60,60,229), 3);
 
-    for (Keypoint &kp : detection.keypoints)
+    for (Keypoint& kp : detection.keypoints)
     {
         if (!kp.visible()) continue;
         cv::circle(frame,
@@ -74,14 +74,34 @@ void Tracer::Analytic(cv::Mat& img)
     std::cout << "Box Min: " << target.box_min << "\n";
     std::cout << "Box Max: " << target.box_max << "\n";
     
-    std::cout << "Pelvic Tilt: " << body.poses[0] << "\n";
-    std::cout << "Pelvic List: " << body.poses[1] << "\n";
-    std::cout << "Pelvic Rotation: " << body.poses[2] << "\n";
-    std::cout << body.poses[0] << " " << body.poses[1] << " " << body.poses[2] << "\n";
+    // std::cout << "Pelvic Tilt: " << body.poses[0] << "\n";
+    // std::cout << "Pelvic List: " << body.poses[1] << "\n";
+    // std::cout << "Pelvic Rotation: " << body.poses[2] << "\n";
 
-    std::cout << "pd_cam_t: " << body.pd_cam_t[0] << " " << body.pd_cam_t[1] << " " << body.pd_cam_t[2] << "\n";
+    // std::cout << "\n";
 
-    AnnotateFrame(img, target);
+    std::cout << "Hip Flexion R: " << body.poses[3] << "\n";
+    std::cout << "Hip Adduction R: " << body.poses[4] << "\n";
+    std::cout << "Hip Rotation R: " << body.poses[5] << "\n";
+    std::cout << "\n";
+    std::cout << "Hip Flexion L: " << body.poses[10] << "\n";
+    std::cout << "Hip Adduction L: " << body.poses[11] << "\n";
+    std::cout << "Hip Rotation L: " << body.poses[12] << "\n";
+
+    std::cout << "\n";
+
+    std::cout << "Lumbar Bending: " << body.poses[17] << "\n";
+    std::cout << "Lumbar Extension: " << body.poses[18] << "\n";
+    std::cout << "Lumbar Twist: " << body.poses[19] << "\n";
+
+    std::cout << "\n";
+
+    std::cout << "Thorax Bending: " << body.poses[20] << "\n";
+    std::cout << "Thorax Extension: " << body.poses[21] << "\n";
+    std::cout << "Thorax Twist: " << body.poses[22] << "\n";
+    
+    AnnotateFrame(img, target, body);
+
     std::stringstream ss;
     ss << "outputs/" << body.poses[0] << " " << body.poses[1] << " " << body.poses[2] << ".jpg";
     cv::imwrite(ss.str(), img);

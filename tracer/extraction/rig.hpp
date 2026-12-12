@@ -27,8 +27,8 @@ class Rig
     std::array<Vec2, KEY_NUM> keypoints2d;
     
     Vec3 cam_t_full;
-    void FrameTranslation(const Vec2 &box_center, const float box_size, const float patch_size, const Vec2 &frame_size);
-    
+    void CamCropToFull(const Vec2& box_center, const float box_size, const float patch_size, const Vec2& frame_size);
+
     Rig() = default;
     Rig(const std::unordered_map<std::string, float*>& outputs);
     void ExtractVertices(const float *data);

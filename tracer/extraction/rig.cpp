@@ -43,7 +43,7 @@ void Rig::ExtractVertices(const float* data)
     }
 }
 
-void Rig::FrameTranslation(const Vec2& box_center, const float box_size, const float patch_size, const Vec2& frame_size)
+void Rig::CamCropToFull(const Vec2& box_center, const float box_size, const float patch_size, const Vec2& frame_size)
 {
     float tx = pd_cam_t[0];
     float ty = pd_cam_t[1];

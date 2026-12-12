@@ -53,5 +53,5 @@ class Detection
     
     Keypoint kp(Joint j) const { return keypoints[static_cast<size_t>(j)]; };
 
-    void Rescale(float scale_x, float scale_y);
+    void Rescale(Vec2 scale);
 };

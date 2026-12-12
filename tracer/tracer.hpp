@@ -27,7 +27,7 @@ class Tracer
     std::optional<Detection> DetectBody(cv::Mat& frame);
     std::optional<Rig> ExtractRig(cv::Mat& frame, const Detection& detection);
 
-    void AnnotateFrame(cv::Mat& frame, Detection& detection);
+    void AnnotateFrame(cv::Mat& frame, Detection& detection, Rig& body);
 
     // Debugging
     void Analytic(cv::Mat& img);

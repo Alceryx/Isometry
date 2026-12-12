@@ -47,6 +47,11 @@ struct VecBase
         for (size_t i = 0; i < N; i++) e[i] *= v.e[i];
         return *this;
     }
+    VecBase& operator/=(const VecBase& v)
+    {
+        for (size_t i = 0; i < N; i++) e[i] /= v.e[i];
+        return *this;
+    }
 
     // Custom Arithmetic
     float Dot(const VecBase& v) const
@@ -163,6 +168,13 @@ VecBase<N> operator/(VecBase<N> v, float t)
 {
     v /= t;
     return v;
+}
+
+template <size_t N>
+VecBase<N> operator/(VecBase<N> u, const VecBase<N>& v)
+{
+    u /= v;
+    return u;
 }
 
 inline std::ostream &operator<<(std::ostream &out, const Vec2 &v)
