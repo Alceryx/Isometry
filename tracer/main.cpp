@@ -42,23 +42,22 @@ int main(void)
   cv::VideoCapture vid("tests/Ang_Up_Occ.mov");
   cv::Mat frame;
 
-  cv::Mat img = cv::imread("tests/UR_L_Neu.jpg");
-  tracer.Analytic(img);
+  while (vid.read(frame))
+  {
+    std::optional<Detection> detected = tracer.DetectBody(frame);
+    if (!detected.has_value()) continue;
+    Detection& target = detected.value();
 
-  // while (vid.read(frame))
-  // {
-  //   std::optional<Detection> detected = tracer.DetectBody(frame);
-  //   if (!detected.has_value()) continue;
-  //   Detection& target = detected.value();
+    std::optional<Rig> mesh = tracer.ExtractRig(frame, target);
+    if (!mesh.has_value()) continue;
+    Rig body = mesh.value();
+    tracer.AnnotateFrame(frame, target, body);
 
-  //   tracer.AnnotateFrame(frame, target);
-  //   std::optional<Rig> body = tracer.ExtractRig(frame, target);
+    // std::cout << Metrics::Angle(target.kp(Joint::LeftShoulder).pos, target.kp(Joint::LeftElbow).pos, target.kp(Joint::LeftWrist).pos) << "\n";
 
-  //   // std::cout << Metrics::Angle(target.kp(Joint::LeftShoulder).pos, target.kp(Joint::LeftElbow).pos, target.kp(Joint::LeftWrist).pos) << "\n";
-    
-  //   cv::imshow("Tracer", frame);
-  //   if (cv::waitKey(1) == 27) break;
-  // }
+    cv::imshow("Tracer", frame);
+    if (cv::waitKey(1) == 27) break;
+  }
 
   return EXIT_SUCCESS;
 }

@@ -67,8 +67,7 @@ std::optional<Rig> Extractor::Extract(cv::Mat& frame, const Detection& detection
     }
     
     Rig rig{outputs};
-    rig.FrameTranslation(box.center, box.size, input_size.x(), Vec2(frame.cols, frame.rows));
-    
+    rig.CamCropToFull(box.center, box.size, input_size.x(), Vec2((float)frame.cols, (float)frame.rows));
     return rig;
 
     } catch (const Ort::Exception& e) {

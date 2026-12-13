@@ -15,7 +15,7 @@ struct CropBox
 
 namespace preprocess
 {
-    CropBox ComputeCropBox(const Vec2 &box_min, const Vec2 &box_max, float tgt_w, float tgt_h);
+    CropBox ComputeCropBox(const Vec2& box_min, const Vec2&box_max, float tgt_w, float tgt_h);
     cv::Mat CropWithPadding(const cv::Mat& frame, const CropBox& box);
     cv::Mat NormalizeToBlob(const cv::Mat& crop, const Vec2& input_size);
 }

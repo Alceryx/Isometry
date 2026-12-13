@@ -26,13 +26,13 @@ Detection::Detection(const float* data, size_t candidate)
     }
 }
 
-void Detection::Rescale(float scale_x, float scale_y)
+void Detection::Rescale(Vec2 scale)
 {
-    box_min *= Vec2(scale_x, scale_y);
-    box_max *= Vec2(scale_x, scale_y);
+    box_min *= scale;
+    box_max *= scale;
 
     for (Keypoint& kp : keypoints)
     {
-        kp.pos *= Vec2(scale_x, scale_y);
+        kp.pos *= scale;
     }
 }

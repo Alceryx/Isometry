@@ -60,15 +60,12 @@ std::vector<Detection> Detector::Detect(cv::Mat &frame)
 
     float* data = output_tensors[0].GetTensorMutableData<float>();
     
-    float scale_x = frame_size.x() / input_width;
-    float scale_y = frame_size.y() / input_height;
+    Vec2 scale{frame_size / Vec2((float)input_width, (float)input_height)};
     for (size_t i = 0; i < DETECT_NUM; i++)
     {
         Detection det {data, i};
         if (det.stats[0] < DETECT_THRESHOLD) break;
-        
-        det.Rescale(scale_x, scale_y);
-
+        det.Rescale(scale);
         detections.push_back(det);
     }
     return detections;
