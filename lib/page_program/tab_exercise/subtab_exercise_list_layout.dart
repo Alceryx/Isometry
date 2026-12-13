@@ -5,7 +5,7 @@ import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/designs/text_trim.dart';
 import 'package:provider/provider.dart';
 
-class TabExerciseListDesign extends StatefulWidget 
+class SubTabExerciseListLayout extends StatelessWidget 
 {
   final String grpTitle; 
   final String grpSubtitle;
@@ -13,7 +13,7 @@ class TabExerciseListDesign extends StatefulWidget
   final Widget exerciseListBuilder;
   final bool inDeleteMode;
 
-  const TabExerciseListDesign
+  const SubTabExerciseListLayout
   ({
     super.key,
     required this.grpTitle,
@@ -24,20 +24,17 @@ class TabExerciseListDesign extends StatefulWidget
   });
 
   @override
-  State<TabExerciseListDesign> createState() => _TabExerciseListDesignState();
-}
-
-class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
-  @override
   Widget build(BuildContext context) 
   {
+    final colorScheme = Theme.of(context).colorScheme;
     final double grpInfoBottomHeight = 64;
     final double listNavigatorHeight = grpInfoBottomHeight * 135/194; 
     final double grpInfoSubtitleHeight = 40;
     final double cornerSize = 25; 
+    
     return Scaffold
     (
-      backgroundColor: Theme.of(context).colorScheme.onPrimary,
+      backgroundColor: colorScheme.onPrimary,
       body: SafeArea
       (
         child: Padding
@@ -72,7 +69,7 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                               clipper: SubtitleClipper(),
                               child: ColoredBox
                               (
-                                color: Theme.of(context).colorScheme.secondary,
+                                color: colorScheme.secondary,
                                 child: Padding
                                 (
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -82,9 +79,9 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                                     [
                                       Text
                                       (
-                                        widget.grpSubtitle, 
+                                        grpSubtitle, 
                                         style: Theme.of(context).textTheme.displayMedium?.
-                                        copyWith(color: Theme.of(context).colorScheme.onPrimary),
+                                        copyWith(color: colorScheme.onPrimary),
                                       ),
                                       SizedBox(width: 30,)
                                     ],
@@ -102,16 +99,16 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                         width: double.infinity,
                         child: ColoredBox
                         (
-                          color: Theme.of(context).colorScheme.secondary,
+                          color: colorScheme.secondary,
                           child: Padding
                           (
                             padding: const EdgeInsets.only
                             (left: 10, right: 10, top: 10, bottom: 5),
                             child: TextTrimmer
                             (
-                              content: widget.grpTitle, 
+                              content: grpTitle, 
                               style: Theme.of(context).textTheme.displayLarge, 
-                              textColor: Theme.of(context).colorScheme.onPrimary, 
+                              textColor: colorScheme.onPrimary, 
                               trimMetrics: TrimMetrics.mainTypeface
                             )
                           ),
@@ -174,10 +171,10 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                             [
                               GestureDetector
                               (
-                                onTap: () => widget.onCornerTap(),
+                                onTap: () => onCornerTap(),
                                 child: SvgPicture.asset
                                 (
-                                  widget.inDeleteMode
+                                  inDeleteMode
                                   ? 'assets/ui/tab_exercise/list_delete.svg'
                                   : 'assets/ui/tab_exercise/list_add.svg'
                                 )
@@ -220,7 +217,7 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                                 child: SizedBox
                                 (
                                   child: ColoredBox
-                                  (color: Theme.of(context).colorScheme.surface),
+                                  (color: colorScheme.surface),
                                 ),
                               ),
                               SizedBox
@@ -252,7 +249,7 @@ class _TabExerciseListDesignState extends State<TabExerciseListDesign> {
                     (
                       padding: const EdgeInsets.only
                       (top: 50.0, left: 15, right: 15, bottom: 20),
-                      child: widget.exerciseListBuilder
+                      child: exerciseListBuilder
                     )
                   ], //STACK FOR EXERCISE LIST
                 ),
@@ -288,6 +285,7 @@ class ExerciseCard extends StatelessWidget
   @override
   Widget build(BuildContext context) 
   {
+    final colorScheme = Theme.of(context).colorScheme;
     final exerciseData = context.watch<ExerciseData>();
     final double cardHeight = 55;
     return SizedBox
@@ -317,7 +315,7 @@ class ExerciseCard extends StatelessWidget
                   : "Exercise 1", 
                   trimMetrics: TrimMetrics.mainTypeface,
                   style: Theme.of(context).textTheme.titleMedium,
-                  textColor: Theme.of(context).colorScheme.secondary,
+                  textColor: colorScheme.secondary,
                 ),
                 SizedBox(height: 5,),
                   
@@ -341,7 +339,6 @@ class ExerciseCard extends StatelessWidget
               ],
             ),
           ),
-
           SelectionBox
           (
             size: cardHeight * 1/2,

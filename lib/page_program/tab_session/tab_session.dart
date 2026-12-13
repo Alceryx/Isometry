@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isometry/data_manager.dart';
 import 'package:isometry/designs/page_elements.dart';
+import 'package:isometry/page_program/tab_session/subtab_blocklist.dart';
+import 'package:isometry/page_program/tab_session/tab_session_design.dart';
 import 'package:provider/provider.dart';
 
 class SessionTab extends StatefulWidget 
@@ -70,10 +72,19 @@ class _SessionTabState extends State<SessionTab>
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: SessionCardDesign
                           (
-                            onCardTap: () {},
+                            onCardTap: () 
+                            {
+                              Navigator.of(context).push(MaterialPageRoute(builder: (context)
+                              {
+                                return ChangeNotifierProvider.value
+                                (
+                                  value: context.read<SessionList>().items[index].blockList,
+                                  child: SubtabBlockList(),
+                                );
+                              }));
+                            },
                             onOptionTap: () 
                             {
-                              print('object');
                               showDialog
                               (
                                 context: context, 
@@ -145,43 +156,6 @@ class _SessionTabState extends State<SessionTab>
             ]
           ),
         )
-      ),
-    );
-  }
-}
-
-class SessionCardDesign extends StatelessWidget 
-{
-  const SessionCardDesign
-  ({
-    super.key,
-    required this.onOptionTap,
-    required this.onCardTap
-  });
-
-  final VoidCallback? onOptionTap;
-  final VoidCallback? onCardTap; 
-
-  @override
-  Widget build(BuildContext context) 
-  {
-    final sessionData = context.watch<SessionData>(); 
-
-    return GestureDetector
-    (
-      onTap: onCardTap,
-      child: Row
-      (
-        children: 
-        [
-          Text(sessionData.title),
-          Spacer(),
-          TextButton
-          (
-            onPressed: onOptionTap,
-            child: Text('Edit')
-          )
-        ],
       ),
     );
   }

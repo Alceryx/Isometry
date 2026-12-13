@@ -9,7 +9,7 @@ import 'package:isometry/page_program/tab_exercise/grp_card_design.dart';
 import 'package:isometry/dialog_data.dart';
 import 'package:isometry/data_manager.dart';
 
-import 'package:isometry/page_program/tab_exercise/tab_exercise_list.dart';
+import 'package:isometry/page_program/tab_exercise/subtab_exercise_list.dart';
 import 'package:isometry/page_program/tab_session/tab_session.dart';
 
 class TabGrpGrid extends StatefulWidget 
@@ -53,7 +53,11 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                   Navigator.of(context).push
                   (MaterialPageRoute(builder: (context) 
                   {
-                    return SessionTab();
+                    return ChangeNotifierProvider.value
+                    (
+                      value: context.read<GrpList>(),
+                      child: SessionTab()
+                    );
                   }));
                 },
               ),
@@ -99,7 +103,7 @@ class _TabExerciseGrpState extends State<TabGrpGrid>
                               return ChangeNotifierProvider.value
                               (
                                 value: context.read<GrpList>().items[index].exercises,
-                                child: TabExerciseList(grpData: grpListData.items[index]),
+                                child: SubTabExerciseList(grpData: grpListData.items[index]),
                               );
                             }));
                           },

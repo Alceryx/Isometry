@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/dialog_data.dart';
-import 'package:isometry/page_program/tab_exercise/tab_exercise_list_design.dart';
+import 'package:isometry/page_program/tab_exercise/subtab_exercise_list_layout.dart';
 import 'package:provider/provider.dart';
 
 import 'package:isometry/data_manager.dart';
 
-class TabExerciseList extends StatefulWidget 
+class SubTabExerciseList extends StatefulWidget 
 {
   final GrpData grpData; 
 
-  const TabExerciseList
+  const SubTabExerciseList
   ({
     super.key,
     required this.grpData,
   });
 
   @override
-  State<TabExerciseList> createState() => _TabExerciseListState();
+  State<SubTabExerciseList> createState() => _SubTabExerciseListState();
 }
 
-class _TabExerciseListState extends State<TabExerciseList> 
+class _SubTabExerciseListState extends State<SubTabExerciseList> 
 {
   final Set<ExerciseData> _selected = {};
 
@@ -28,7 +28,7 @@ class _TabExerciseListState extends State<TabExerciseList>
   Widget build(BuildContext context) 
   {
     final exerciseListData = context.watch<ExerciseList>();
-    return TabExerciseListDesign
+    return SubTabExerciseListLayout
     (
       grpTitle: widget.grpData.title,
       grpSubtitle: widget.grpData.subTitle,
