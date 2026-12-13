@@ -15,7 +15,7 @@ Extractor::Extractor(Ort::Env& env, const std::string& model_path)
     input_size = Vec2(static_cast<float>(input_shape[3]), static_cast<float>(input_shape[2]));
 }
 
-std::optional<Rig> Extractor::Extract(cv::Mat& frame, const Detection& detection)
+std::optional<Rig> Extractor::Extract(const cv::Mat& frame, const Detection& detection)
 {
     assert(!frame.empty());
 
