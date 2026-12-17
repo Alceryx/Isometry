@@ -22,23 +22,26 @@ class SubTabExerciseList extends StatefulWidget
 
 class _SubTabExerciseListState extends State<SubTabExerciseList> 
 {
-  final Set<ExerciseData> _selected = {};
+  final Set<String> _selectedIds = {};
 
   @override
   Widget build(BuildContext context) 
   {
     final exerciseListData = context.watch<ExerciseList>();
+    bool inDeleteMode = exerciseListData.items.any
+    ((exercise) => _selectedIds.contains(exercise.id));
     return SubTabExerciseListLayout
     (
       grpTitle: widget.grpData.title,
       grpSubtitle: widget.grpData.subTitle,
-      inDeleteMode: _selected.isNotEmpty,
+      inDeleteMode: inDeleteMode,
       onCornerTap: () 
       {
-        if (_selected.isNotEmpty)
+        if (inDeleteMode)
         {
-          exerciseListData.deleteSelected(_selected);
-          _selected.clear();
+          context.read<SessionList>().cleanUpInstances(_selectedIds);
+          exerciseListData.deleteSelected(_selectedIds);
+          _selectedIds.clear();
         }
         else 
         {
@@ -87,13 +90,13 @@ class _SubTabExerciseListState extends State<SubTabExerciseList>
               child: ExerciseCard
               (              
                 exerciseData: item,
-                isSelected: _selected.contains(item),
+                isSelected: _selectedIds.contains(item.id),
                 onSelectionTap: () 
                 {
                   setState(() 
                   {
-                    if(_selected.contains(item)) {_selected.remove(item);} 
-                    else {_selected.add(item);}
+                    if(_selectedIds.contains(item.id)) {_selectedIds.remove(item.id);} 
+                    else {_selectedIds.add(item.id);}
                   });
                 },
                 onOptionTap: () => showCustomDialog
@@ -110,7 +113,7 @@ class _SubTabExerciseListState extends State<SubTabExerciseList>
                         ChangeNotifierProvider.value
                         (value: context.read<ExerciseList>())
                       ],
-                      child: EditExerciseDialog(edittingItem: item, index: index,)
+                      child: EditExerciseDialog(edittingItem: item)
                     );
                   }
                 )

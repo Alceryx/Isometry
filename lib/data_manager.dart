@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 //-----------
 //ABS STRUCTS
 //-----------
@@ -37,13 +36,47 @@ abstract class ListStruct<T> extends ChangeNotifier
   }
 }
 
+
+
+
+
+
 //------------
 //EXERCISE TAB
 //------------
 
 //GRP ------------
 
-class GrpList extends ListStruct<GrpData> {}
+class GrpList extends ListStruct<GrpData> 
+{
+  // void deleteGrp(GrpData exerciseGrp, int grpIndex)
+  // {
+  //   //ID-specific deletion of exercises first
+  //   // final itemIds = exerciseGrp.exercises.items.map
+  //   // ((item) => item.id).toList();
+
+  //   // for (final itemId in itemIds) 
+  //   // {exerciseGrp.exercises.deleteSelected(itemId);}
+
+  //   //Delete the grp as normal
+  //   super.deleteItem(grpIndex);
+  // }
+
+  ExerciseData? findExercise(String id)
+  {
+    for (final grp in items)
+    {
+      for (final exercise in grp.exercises.items)
+      {
+        if (exercise.id == id)
+        {
+          return exercise; 
+        }
+      }
+    }
+    return null; 
+  }
+}
 class GrpData extends IntraData<GrpData>
 {
   String subTitle;
@@ -68,20 +101,29 @@ class GrpData extends IntraData<GrpData>
 
 class ExerciseList extends ListStruct<ExerciseData> 
 {
-  void deleteSelected(Set<ExerciseData> selected)
+  void deleteSelected(Set<String> ids)
   {
-    items.removeWhere(selected.contains);
+    items.removeWhere((item) => ids.contains(item.id));
     notifyListeners();
   }
+
+  // @override
+  // void deleteItem(Object itemId)
+  // {
+  //   items.removeWhere((item) => item.id == itemId);
+  //   notifyListeners();
+  // }
 }
 class ExerciseData extends IntraData<ExerciseData>
 {
+  final String id; 
   TagListLocal tags;
 
   ExerciseData
   ({
     required super.title,
-    required this.tags
+    required this.id,
+    required this.tags,
   });
 
   @override 
@@ -126,13 +168,30 @@ class TagData extends IntraData<TagData>
 class TagListGlobal extends ListStruct<TagData> {}
 class TagListLocal extends ListStruct<TagData> {}
 
+
+
+
+
+
 //-----------
 //SESSION TAB
 //-----------
 
 //SESSION ------------
 
-class SessionList extends ListStruct<SessionData>{}
+class SessionList extends ListStruct<SessionData>
+{
+  void cleanUpInstances(Set<String> rootIds)
+  {
+    for (final session in items)
+    {
+      for (final block in session.blockList.items)
+      {
+        block.blockedExercises.cleanUpInstances(rootIds);
+      }
+    }
+  }
+} 
 class SessionData extends IntraData<SessionData>
 {
   final bool isScheduled;
@@ -149,14 +208,52 @@ class SessionData extends IntraData<SessionData>
 //BLOCK ------------
 
 class BlockList extends ListStruct<BlockData>{}
-class BlockData 
+class BlockData extends IntraData<BlockData>
 {
-  final String title;
-  ExerciseList exerciseList; 
+
+  BlockedExerciseList blockedExercises;
 
   BlockData
   ({
-    required this.title, 
-    required this.exerciseList
+    required super.title,
+    required this.blockedExercises
   });
+}
+
+class BlockedExerciseList extends ListStruct<ExerciseInstance>
+{
+  void cleanUpInstances(Set<String> rootIds)
+  {
+    items.removeWhere((item) => rootIds.contains(item.rootId));
+    notifyListeners();
+  }
+}
+
+//EXERCISE INSTANCE --------------
+
+class ExerciseInstance extends ChangeNotifier
+{
+  final String rootId;
+  int? sets; 
+  int? reps; 
+  double? holdTime;
+  double? addedWeight; 
+
+  ExerciseInstance
+  ({
+    required this.rootId,
+    this.sets,
+    this.reps,
+    this.holdTime,
+    this.addedWeight
+  });
+
+  void edit(ExerciseInstance newItem)
+  {
+    sets = newItem.sets;
+    reps = newItem.reps;
+    holdTime = newItem.holdTime;
+    addedWeight = newItem.addedWeight;
+    notifyListeners();
+  }
 }

@@ -32,6 +32,7 @@ dependencies:
     sdk: flutter
   flutter_svg: ^2.3.0
   provider: ^6.1.5+1
+  uuid: ^4.7.0
 
   ffi: ^2.2.0
   camera: ^0.12.0+2

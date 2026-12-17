@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:isometry/designs/dialog_design.dart';
 import 'package:isometry/data_manager.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 class GrpEditDialog extends StatefulWidget 
 {
@@ -16,10 +19,10 @@ class GrpEditDialog extends StatefulWidget
   });
 
   @override
-  State<GrpEditDialog> createState() => _EditCardDialogState();
+  State<GrpEditDialog> createState() => _GrpEditDialogState();
 }
 
-class _EditCardDialogState extends State<GrpEditDialog> 
+class _GrpEditDialogState extends State<GrpEditDialog> 
 {
   late final TextEditingController titleController 
     = TextEditingController(text: widget.edittingItem.title);
@@ -79,6 +82,8 @@ class _EditCardDialogState extends State<GrpEditDialog>
         img: 'assets/ui/button_close.svg', 
         onCornerTap: ()
         {
+          final Set<String> itemIds = widget.edittingItem.exercises.items.map((exercise) => exercise.id).toSet();
+          context.read<SessionList>().cleanUpInstances(itemIds);
           context.read<GrpList>().deleteItem(widget.index);
           Navigator.pop(context);
         },
@@ -148,7 +153,6 @@ class _AddCardDialogState extends State<AddGrpDialog>
   }
 }
 
-//TO DO: Make edit & add dialogs recyclable. 
 class AddExerciseDialog extends StatefulWidget 
 {
   final TagListLocal localTags = TagListLocal(); 
@@ -193,6 +197,7 @@ class _AddExerciseDialogState extends State<AddExerciseDialog>
       {
         final newExercise = ExerciseData
         (
+          id: _uuid.v4(),
           title: titleController.text, 
           tags: widget.localTags,
         );
@@ -211,13 +216,11 @@ class _AddExerciseDialogState extends State<AddExerciseDialog>
 class EditExerciseDialog extends StatefulWidget 
 {
   final ExerciseData edittingItem;
-  final int index; 
 
   const EditExerciseDialog
   ({
     super.key,
     required this.edittingItem,
-    required this.index
   });
   
   @override
@@ -268,6 +271,7 @@ class _EditExerciseDialogState extends State<EditExerciseDialog>
         (
           ExerciseData
           (
+            id: "",
             title: titleController.text, 
             tags: widget.edittingItem.tags
           )
@@ -280,7 +284,8 @@ class _EditExerciseDialogState extends State<EditExerciseDialog>
         img: 'assets/ui/button_close.svg', 
         onCornerTap: () 
         {
-          context.read<ExerciseList>().deleteItem(widget.index);
+          context.read<SessionList>().cleanUpInstances({widget.edittingItem.id});
+          context.read<ExerciseList>().deleteSelected({widget.edittingItem.id});
           Navigator.pop(context);
         }
       ),
