@@ -76,10 +76,11 @@ class _SessionTabState extends State<SessionTab>
                             {
                               Navigator.of(context).push(MaterialPageRoute(builder: (context)
                               {
+                                final sessionData = context.read<SessionList>().items[index];
                                 return ChangeNotifierProvider.value
                                 (
-                                  value: context.read<SessionList>().items[index].blockList,
-                                  child: SubtabBlockList(),
+                                  value: sessionData.blockList,
+                                  child: SubtabBlockList(sessionData: sessionData,),
                                 );
                               }));
                             },

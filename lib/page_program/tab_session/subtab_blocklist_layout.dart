@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:isometry/data_manager.dart';
+import 'package:isometry/designs/dialog_design.dart';
+import 'package:provider/provider.dart';
 
 class SubtabBlocklistLayout extends StatelessWidget 
 {
   final String sessionTitle; 
-  final Widget exerciseLibViewer; 
+  final Widget exerciseLibViewer;
+  final Widget blockListViewer; 
+  final VoidCallback onAddTap; 
 
   const SubtabBlocklistLayout
   ({
     super.key,
     required this.sessionTitle, 
-    required this.exerciseLibViewer
+    required this.exerciseLibViewer,
+    required this.blockListViewer,
+    required this.onAddTap
   });
 
   @override
@@ -45,8 +52,16 @@ class SubtabBlocklistLayout extends StatelessWidget
                 child: Text('Back')
               ),
 
-              exerciseLibViewer
-            ],
+              exerciseLibViewer,
+
+              TextButton
+              (
+                child: Text('Add Block'),
+                onPressed: onAddTap, 
+              ),
+
+              blockListViewer,
+            ], 
           ),
         )
       ),
@@ -69,7 +84,6 @@ class ExerciseLibCard extends StatefulWidget
   @override
   State<ExerciseLibCard> createState() => _ExerciseLibCardState();
 }
-
 class _ExerciseLibCardState extends State<ExerciseLibCard> 
 {
   @override
@@ -87,6 +101,137 @@ class _ExerciseLibCardState extends State<ExerciseLibCard>
           (
             constraints: BoxConstraints(maxHeight: 80), 
             child: widget.exerciseListViewer
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class BlockCardDesign extends StatefulWidget 
+{
+  const BlockCardDesign({super.key});
+
+  @override
+  State<BlockCardDesign> createState() => _BlockCardDesignState();
+}
+class _BlockCardDesignState extends State<BlockCardDesign> 
+{
+  @override
+  Widget build(BuildContext context) 
+  {
+    final blockData = context.watch<BlockData>();
+
+    return SizedBox
+    (
+      height: 120,
+      child: Column
+      (
+        children: 
+        [
+          Row
+          (
+            children: 
+            [
+              Text(blockData.title), 
+              TextButton
+              (
+                child: Text('Add Exercise'),
+                onPressed: () => showCustomDialog
+                (
+                  context: context, 
+                  pageBuilder: (context)
+                  {
+                    final exerciseLib = context.read<GrpList>();
+                    return ChangeNotifierProvider.value
+                    (
+                      value: blockData,
+                      child: Scaffold
+                      (
+                        backgroundColor: Theme.of(context).colorScheme.onPrimary,
+                        body: Column
+                        (
+                          mainAxisSize: MainAxisSize.min,
+                          children: 
+                          [
+                            Expanded
+                            (
+                              child: ListView.builder
+                              (
+                                itemCount: exerciseLib.items.length,
+                                itemBuilder: ((context, grpIndex) 
+                                {
+                                  final exerciseGrp = exerciseLib.items[grpIndex];
+                        
+                                  return ExerciseLibCard
+                                  (
+                                    grpTitle: exerciseGrp.title,
+                                    exerciseListViewer: ListView.builder
+                                    (
+                                      shrinkWrap: true,
+                                      itemCount: exerciseGrp.exercises.items.length,
+                                      itemBuilder: (context, exerciseIndex)
+                                      {
+                                        final grpedExerciseList = exerciseLib.items[grpIndex].exercises;
+                                        return Row
+                                        (
+                                          children: 
+                                          [
+                                            Text(grpedExerciseList.items[exerciseIndex].title),
+                                            TextButton
+                                            (
+                                              child: Text('Add'),
+                                              onPressed: () 
+                                              {
+                                                context.read<BlockData>().blockedExercises.addItem(ExerciseInstance(rootId: grpedExerciseList.items[exerciseIndex].id));
+                                                debugPrint('Instance aded');
+                                              }
+                                            )
+                                          ],
+                                        );
+                                      }
+                                    ),
+                                  );
+                                })
+                              ),
+                            ),
+                        
+                            TextButton
+                            (
+                              onPressed: () => Navigator.of(context).pop(), 
+                              child: Text('Cancel')
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                )
+              ),
+
+              TextButton
+              (
+                child: Text('Del Block'),
+                onPressed: () 
+                {
+                  
+                },               
+              )
+            ],
+          ),
+
+          Container
+          (
+            constraints: BoxConstraints(maxHeight: 80), 
+            child: ListView.builder
+            (
+              itemCount: blockData.blockedExercises.items.length,
+              itemBuilder: (context,index)
+              {
+                final exerciseInstance = blockData.blockedExercises.items[index];
+                return Text(context.read<GrpList>().findExercise(exerciseInstance.rootId)?.title ?? 'Missing exercise');
+              }
+            )
           )
         ],
       ),

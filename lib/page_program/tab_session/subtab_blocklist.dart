@@ -5,7 +5,13 @@ import 'package:provider/provider.dart';
 
 class SubtabBlockList extends StatefulWidget 
 {
-  const SubtabBlockList({super.key});
+  final SessionData sessionData;
+
+  const SubtabBlockList
+  ({
+    super.key,
+    required this.sessionData
+  });
 
   @override
   State<SubtabBlockList> createState() => _SubtabBlockListState();
@@ -17,10 +23,11 @@ class _SubtabBlockListState extends State<SubtabBlockList>
   Widget build(BuildContext context) 
   {
     final exerciseLib = context.read<GrpList>();
+    final blockList = context.watch<BlockList>();
 
     return SubtabBlocklistLayout
     (
-      sessionTitle: 'Placeholder Sess Title',
+      sessionTitle: widget.sessionData.title,
       exerciseLibViewer: Expanded
       (
         child: ListView.builder
@@ -45,6 +52,32 @@ class _SubtabBlockListState extends State<SubtabBlockList>
               ),
             );
           })
+        ),
+      ),
+
+      onAddTap: () 
+      {
+        // debugPrint('Adding Block');
+        context.read<BlockList>().addItem
+        (BlockData(
+          title: 'Untitled Block', 
+          blockedExercises: BlockedExerciseList()
+        ));
+      },
+
+      blockListViewer: Expanded
+      (
+        child: ListView.builder
+        (
+          itemCount: blockList.items.length,
+          itemBuilder: (context, index)
+          {
+            return ChangeNotifierProvider.value
+            (
+              value: context.read<BlockList>().items[index],
+              child: BlockCardDesign()
+            );
+          }
         ),
       ),
     );

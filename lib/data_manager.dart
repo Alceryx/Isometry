@@ -210,7 +210,6 @@ class SessionData extends IntraData<SessionData>
 class BlockList extends ListStruct<BlockData>{}
 class BlockData extends IntraData<BlockData>
 {
-
   BlockedExerciseList blockedExercises;
 
   BlockData
