@@ -1,5 +1,40 @@
 #include "tracer.hpp"
 
+namespace
+{
+    FrameTurn::Kind ChooseKind(Vec2 torso, bool rotate_sideway = false)
+    {
+        float torso_x = torso.x();
+        float torso_y = torso.y();
+
+        if (std::abs(torso_x) > std::abs(torso_y))
+        {
+            if (!rotate_sideway) return FrameTurn::Kind::kNone;
+            if (torso_x > 0) return FrameTurn::Kind::kCCW;
+            else return FrameTurn::Kind::kCW;
+        }
+        else
+        {
+            if (torso_y > 0) return FrameTurn::Kind::kHalf;
+            else return FrameTurn::Kind::kNone;
+        }
+    }
+
+    int RotateFlag(FrameTurn::Kind kind)
+    {
+        switch (kind)
+        {
+        case FrameTurn::Kind::kHalf:
+            return cv::ROTATE_180;
+        case FrameTurn::Kind::kCW:
+            return cv::ROTATE_90_CLOCKWISE;
+        case FrameTurn::Kind::kCCW:
+            return cv::ROTATE_90_COUNTERCLOCKWISE;
+        }
+        return -1;
+    }
+}
+
 bool Tracer::Init(const std::string& det_path, const std::string& ext_path)
 {
     try {
@@ -21,9 +56,27 @@ std::optional<Detection> Tracer::DetectBody(cv::Mat& frame)
     return detections[0];
 }
 
-std::optional<Rig> Tracer::ExtractRig(cv::Mat& frame, const Detection& detection)
+std::optional<Rig> Tracer::ExtractRig(const OrientedFrame& oriented)
 {
-    return hsmr.Extract(frame, detection);
+    return hsmr.Extract(oriented.frame, oriented.detection);
+}
+
+OrientedFrame Tracer::OrientBody(const cv::Mat& frame, const Detection& detection)
+{
+    Vec2 original_size = Vec2((float)frame.cols, (float)frame.rows);
+    FrameTurn::Kind kind = FrameTurn::Kind::kNone;
+
+    std::optional<Vec2> torso = detection.TorsoVector();
+    if (!torso.has_value()) return {frame, detection, FrameTurn(kind, original_size)};
+
+    FrameTurn turn(ChooseKind(torso.value()), original_size);
+    cv::Mat turned;
+    if (turn.kind() == FrameTurn::Kind::kNone) turned = frame;
+    else cv::rotate(frame, turned, RotateFlag(turn.kind()));
+
+    Detection moved = detection;
+    moved.Rotate(turn);
+    return {turned, moved, turn};
 }
 
 void Tracer::AnnotateFrame(cv::Mat& frame, Detection& detection, Rig& body)
@@ -66,13 +119,20 @@ void Tracer::Analytic(cv::Mat& img)
     std::optional<Detection> detection = DetectBody(img);
     if (!detection.has_value()) return;
     Detection& target = detection.value();
-    
-    std::optional<Rig> mesh = ExtractRig(img, target);
+
+    OrientedFrame orient = OrientBody(img, target);
+
+    // std::optional<Rig> mesh = ExtractRig(img, target);
+    std::optional<Rig> mesh = ExtractRig(orient);
     if (!mesh.has_value()) return;
     Rig& body = mesh.value();
     
     std::cout << "Box Min: " << target.box_min << "\n";
     std::cout << "Box Max: " << target.box_max << "\n";
+    std::cout << "[Oriented Info]" << "\n";
+    std::cout << "OBox Min: " << orient.detection.box_min << "\n";
+    std::cout << "OBox Max: " << orient.detection.box_max << "\n";
+    std::cout << "Kind: " << (int)orient.turn.kind() << "\n\n";
     
     // std::cout << "Pelvic Tilt: " << body.poses[0] << "\n";
     // std::cout << "Pelvic List: " << body.poses[1] << "\n";

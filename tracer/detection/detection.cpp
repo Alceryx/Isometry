@@ -2,9 +2,28 @@
 
 namespace
 {
-    inline float Read(const float* data, size_t col, size_t candidate)
+    float Read(const float* data, size_t col, size_t candidate)
     {
         return data[candidate * Detection::KEY_DIM + col];
+    }
+
+    std::optional<Vec2> VisibleMid(const Keypoint& kp1, const Keypoint& kp2)
+    {
+        Vec2 sum;
+        int count = 0;
+        if (kp1.visible())
+        {
+            sum += kp1.pos;
+            count++;
+        }
+        if (kp2.visible())
+        {
+            sum += kp2.pos;
+            count++;
+        }
+
+        if (count == 0) return std::nullopt;
+        return sum/(float)count;
     }
 }
 
@@ -35,4 +54,36 @@ void Detection::Rescale(Vec2 scale)
     {
         kp.pos *= scale;
     }
+}
+
+void Detection::Rotate(const FrameTurn& turn)
+{
+    for (Keypoint& kp : keypoints)
+    {
+        kp.pos = turn.Apply(kp.pos);
+    }
+
+    Vec2 min_rot = turn.Apply(box_min);
+    Vec2 max_rot = turn.Apply(box_max);
+
+    box_min = Vec2(std::min(min_rot.x(), max_rot.x()), std::min(min_rot.y(), max_rot.y()));
+    box_max = Vec2(std::max(min_rot.x(), max_rot.x()), std::max(min_rot.y(), max_rot.y()));
+}
+
+std::optional<Vec2> Detection::TorsoVector() const
+{
+    Keypoint left_shoulder = kp(Joint::LeftShoulder);
+    Keypoint right_shoulder = kp(Joint::RightShoulder);
+    
+    Keypoint left_hip = kp(Joint::LeftHip);
+    Keypoint right_hip = kp(Joint::RightHip);
+
+    std::optional<Vec2> shoulder_bridge = VisibleMid(left_shoulder, right_shoulder);
+    if (!shoulder_bridge.has_value()) return std::nullopt;
+    std::optional<Vec2> hip_bridge = VisibleMid(left_hip, right_hip);
+    if (!hip_bridge.has_value()) return std::nullopt;
+    
+    Vec2 v = shoulder_bridge.value() - hip_bridge.value();
+
+    return v;
 }

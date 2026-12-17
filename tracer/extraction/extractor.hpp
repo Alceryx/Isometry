@@ -22,7 +22,7 @@ class Extractor
     Extractor() = default;
     Extractor(Ort::Env& env, const std::string& model_path);
 
-    std::optional<Rig> Extract(cv::Mat& frame, const Detection& detection);
+    std::optional<Rig> Extract(const cv::Mat& frame, const Detection& detection);
 
     private:
     std::unique_ptr<Ort::Session> session;

@@ -1,9 +1,11 @@
 #pragma once
 
 #include "vec.hpp"
+#include "frame_turn.hpp"
 
 #include <opencv2/opencv.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -16,7 +18,7 @@ struct Keypoint
     Vec2 pos{};
     float conf;
 
-    static constexpr float VISIBILITY_THRESHOLD = 0.5;
+    static constexpr float VISIBILITY_THRESHOLD = 0.5f;
     bool visible() const { return conf >= VISIBILITY_THRESHOLD; };
 };
 
@@ -54,4 +56,6 @@ class Detection
     Keypoint kp(Joint j) const { return keypoints[static_cast<size_t>(j)]; };
 
     void Rescale(Vec2 scale);
+    void Rotate(const FrameTurn& turn);
+    std::optional<Vec2> TorsoVector() const;
 };
